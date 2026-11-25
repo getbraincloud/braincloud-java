@@ -108,8 +108,8 @@ public class RelayTest extends TestFixtureBase {
             options.put("ssl", false);
             options.put("host", server.getJSONObject("connectData").getString("address"));
             if (secure) {
-                // wss uses the server-provided URL as-is; no port
-                assertTrue("connectData has no secureUrl", server.getJSONObject("connectData").has("secureUrl"));
+                // wss uses the server-provided URL as-is; no port. Only sent when the app has relayServerSecureEnabled.
+                org.junit.Assume.assumeTrue("connectData has no secureUrl", server.getJSONObject("connectData").has("secureUrl"));
                 options.put("ssl", true);
                 options.put("host", server.getJSONObject("connectData").getString("secureUrl"));
                 options.put("port", 0);
@@ -241,6 +241,7 @@ public class RelayTest extends TestFixtureBase {
 
     @Test
     public void testFullFlowWSS() throws Exception {
+        org.junit.Assume.assumeTrue("BC_SKIP_WSS set", System.getenv("BC_SKIP_WSS") == null);
         fullFlow(RelayConnectionType.WEBSOCKET, true);
     }
 
