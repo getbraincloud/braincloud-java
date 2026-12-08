@@ -2,7 +2,6 @@
 package com.bitheads.braincloud.comms;
 
 import java.io.DataInputStream;
-import java.io.DataOutputStream;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.net.SocketException;
@@ -13,18 +12,9 @@ import java.net.URI;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
-import java.security.SecureRandom;
-import java.security.cert.CertificateException;
-import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
-
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.SSLSocketFactory;
-import javax.net.ssl.TrustManager;
-import javax.net.ssl.X509TrustManager;
 
 import org.java_websocket.client.WebSocketClient;
 import org.java_websocket.handshake.ServerHandshake;
@@ -36,12 +26,7 @@ import com.bitheads.braincloud.client.BrainCloudClient;
 import com.bitheads.braincloud.client.IRelayCallback;
 import com.bitheads.braincloud.client.IRelayConnectCallback;
 import com.bitheads.braincloud.client.IRelaySystemCallback;
-import com.bitheads.braincloud.client.IServerCallback;
 import com.bitheads.braincloud.client.RelayConnectionType;
-import com.bitheads.braincloud.client.RelayConnectionType;
-import com.bitheads.braincloud.client.ServiceName;
-import com.bitheads.braincloud.client.ServiceOperation;
-import com.bitheads.braincloud.services.AuthenticationService;
 
 public class RelayComms {
 
@@ -346,11 +331,6 @@ public class RelayComms {
                     String uri = isUrl ? host : (useSsl ? "wss://" : "ws://") + host + ":" + port;
 
                     _webSocketClient = new WSClient(uri);
-
-                    if (useSsl) {
-                        setupSSL();
-                    }
-
                     _webSocketClient.connect();
                 } catch (Exception e) {
                     e.printStackTrace();
@@ -539,31 +519,6 @@ public class RelayComms {
     }
     public void deregisterSystemCallback() {
         _relaySystemCallback = null;
-    }
-
-    private void setupSSL() throws Exception {
-
-        // Create a trust manager that does not validate certificate chains
-        TrustManager[] trustAllCerts = new TrustManager[]{new X509TrustManager() {
-            public java.security.cert.X509Certificate[] getAcceptedIssuers() {
-                return new java.security.cert.X509Certificate[]{};
-            }
-
-            public void checkClientTrusted(X509Certificate[] chain, String authType)
-                    throws CertificateException {
-            }
-
-            public void checkServerTrusted(X509Certificate[] chain, String authType)
-                    throws CertificateException {
-            }
-        }};
-
-        // Install the all-trusting trust manager
-        SSLContext sc = SSLContext.getInstance("TLS");
-        sc.init(null, trustAllCerts, new SecureRandom());
-        SSLSocketFactory factory = sc.getSocketFactory();
-
-        _webSocketClient.setSocket(factory.createSocket());
     }
 
     private void onWSConnected() {
