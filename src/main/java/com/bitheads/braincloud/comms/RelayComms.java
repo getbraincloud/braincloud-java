@@ -2,7 +2,6 @@
 package com.bitheads.braincloud.comms;
 
 import java.io.DataInputStream;
-import java.io.DataOutputStream;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.net.SocketException;
@@ -15,7 +14,6 @@ import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 
 import org.java_websocket.client.WebSocketClient;
@@ -28,12 +26,7 @@ import com.bitheads.braincloud.client.BrainCloudClient;
 import com.bitheads.braincloud.client.IRelayCallback;
 import com.bitheads.braincloud.client.IRelayConnectCallback;
 import com.bitheads.braincloud.client.IRelaySystemCallback;
-import com.bitheads.braincloud.client.IServerCallback;
 import com.bitheads.braincloud.client.RelayConnectionType;
-import com.bitheads.braincloud.client.RelayConnectionType;
-import com.bitheads.braincloud.client.ServiceName;
-import com.bitheads.braincloud.client.ServiceOperation;
-import com.bitheads.braincloud.services.AuthenticationService;
 
 public class RelayComms {
 
@@ -337,7 +330,6 @@ public class RelayComms {
                     boolean useSsl = isUrl ? host.startsWith("wss://") : ssl;
                     String uri = isUrl ? host : (useSsl ? "wss://" : "ws://") + host + ":" + port;
 
-                    // No custom socket: the library's default wss path validates the cert chain and hostname.
                     _webSocketClient = new WSClient(uri);
                     _webSocketClient.connect();
                 } catch (Exception e) {

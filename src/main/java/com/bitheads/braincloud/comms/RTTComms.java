@@ -467,7 +467,6 @@ public class RTTComms implements IServerCallback {
         }
         
         try {
-            // No custom socket: the library's default wss path validates the cert chain and hostname.
             _webSocketClient = new WSClient(uri.toString());
             _webSocketClient.connect();
         } 
