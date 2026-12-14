@@ -42,6 +42,18 @@ public class TestFixtureBase {
         return m_serverUrl;
     }
 
+    private static Boolean s_useConfig;
+
+    static boolean useConfig() {
+        if (s_useConfig == null) {
+            // Only when bccm restored data/test_java_<env>.cfg; a plugin-picked cfg may be some other app.
+            s_useConfig = Boolean.getBoolean("bc.testConfig")
+                    && TestFixtureBase.class.getClassLoader().getResource("braincloud.cfg") != null;
+            System.out.println(s_useConfig ? "Initializing from braincloud.cfg" : "No braincloud.cfg, initializing from ids.txt");
+        }
+        return s_useConfig;
+    }
+
     /// <summary>
     /// Routine loads up brainCloud configuration info from "tests/ids.txt"
     /// (hopefully)
@@ -127,7 +139,14 @@ public class TestFixtureBase {
         m_secretMap.put(m_appId, m_secret);
         m_secretMap.put(m_childAppId, m_childSecret);
 
-        _client.initializeWithApps(m_serverUrl, m_appId, m_secretMap, m_appVersion);
+        // braincloud.cfg (restored from data/ by bccm) when present; ids.txt otherwise.
+        if (useConfig()) {
+            if (!_wrapper.init()) throw new IllegalStateException("braincloud.cfg could not be read");
+            if (!_client.getAppId().equals(m_appId))
+                System.out.println("WARNING: braincloud.cfg app " + _client.getAppId() + " != ids.txt app " + m_appId);
+        } else {
+            _client.initializeWithApps(m_serverUrl, m_appId, m_secretMap, m_appVersion);
+        }
         _client.enableLogging(true);
         _client.enableCompression(true);
 
