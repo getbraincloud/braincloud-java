@@ -115,6 +115,10 @@ public class RelayComms {
     private class WSClient extends WebSocketClient {
         public WSClient(String ip) throws Exception {
             super(new URI(ip));
+            // Java-WebSocket pins its own context to TLS 1.2; the JVM default negotiates 1.3.
+            if (ip.startsWith("wss://")) {
+                setSocketFactory(javax.net.ssl.SSLContext.getDefault().getSocketFactory());
+            }
         }
 
         @Override
